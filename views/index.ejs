@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Blog</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <main class="page-shell">
+      <%- include('partials/header') %>
+
+      <section class="hero">
+        <p class="eyebrow">Personal Blog</p>
+        <h1>Thoughts, experiments, and improvements.</h1>
+        <p class="hero-copy">Browse posts, discover the latest updates, and read the stories behind each idea.</p>
+      </section>
+
+      <section class="post-grid">
+        <% posts.forEach((post) => { %>
+          <a class="post-card <%= post.isPinned ? 'pinned' : '' %> <%= post.isNewest ? 'newest' : '' %>" href="#">
+            <div class="post-image" style="background-image: url('<%= post.image_url %>');">
+              <div class="post-overlay">
+                <span class="post-label"><%= post.isPinned ? 'Pinned' : post.isNewest ? 'Newest' : '' %></span>
+                <p><%= post.summary %></p>
+              </div>
+            </div>
+            <div class="post-copy">
+              <h2><%= post.title %></h2>
+              <p class="post-date"><%= post.published_at %></p>
+            </div>
+          </a>
+        <% }) %>
+      </section>
+    </main>
+    <script src="/js/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Art Gallery</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <main class="page-shell">
+      <%- include('partials/header') %>
+
+      <section class="gallery">
+        <h2 class="gallery-title">My Portfolio</h2>
+        <div class="gallery-grid">
+          <% items.forEach(function(item, idx) { %>
+            <div class="art-card" data-index="<%= idx %>">
+              <img src="<%= item.src %>" alt="<%= item.title %>" loading="lazy" />
+              <div class="art-overlay"><span class="art-title"><%= item.title %></span></div>
+            </div>
+          <% }) %>
+        </div>
+      </section>
+
+      <div id="lightbox" class="lightbox" aria-hidden="true">
+        <button class="lightbox-close" aria-label="Close">×</button>
+        <div class="lightbox-content">
+          <img id="lightbox-img" src="" alt="" />
+          <div class="lightbox-meta">
+            <h3 id="lightbox-title"></h3>
+            <p id="lightbox-info"></p>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script>window.__ART_ITEMS = <%- JSON.stringify(items) %>;</script>
+    <script src="/js/main.js"></script>
+  </body>
+</html>

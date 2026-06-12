@@ -1,0 +1,38 @@
+<header class="site-header">
+  <div class="site-banner">
+    <div class="banner-copy">
+      <p class="eyebrow">Personal Blog</p>
+      <h1>Stories, art, reviews, and more.</h1>
+      <p class="banner-subtitle">A simple place for writing, sharing, and exploring what matters most to me.</p>
+    </div>
+  </div>
+
+  <nav class="site-nav" aria-label="Primary navigation">
+    <a class="nav-link <%= path === '/' ? 'active' : '' %>" href="/">Blog</a>
+    <a class="nav-link <%= path === '/about' ? 'active' : '' %>" href="#">About</a>
+    <a class="nav-link <%= path && path.startsWith('/art') ? 'active' : '' %>" href="/art">Art</a>
+    <a class="nav-link <%= path === '/reviews' ? 'active' : '' %>" href="#">Reviews</a>
+    <div class="category-dropdown">
+      <button class="nav-link category-toggle">Other categories</button>
+      <div class="dropdown-menu">
+        <a class="dropdown-item" href="#">Media</a>
+        <a class="dropdown-item" href="#">Running</a>
+        <a class="dropdown-item" href="#">School</a>
+        <a class="dropdown-item" href="#">Technology</a>
+        <a class="dropdown-item" href="#">Travel</a>
+      </div>
+    </div>
+    <a class="nav-link <%= path === '/contact' ? 'active' : '' %>" href="#">Contact</a>
+    <% if (user) { %>
+      <span class="nav-link user-badge">
+        <% if (user.photo_url) { %>
+          <img class="avatar" src="<%= user.photo_url %>" alt="<%= user.display_name %>" />
+        <% } %>
+        <span><%= user.display_name %></span>
+      </span>
+      <a class="nav-link nav-button" href="/logout">Logout</a>
+    <% } else { %>
+      <a class="nav-link nav-button" href="/auth/google">Login</a>
+    <% } %>
+  </nav>
+</header>
