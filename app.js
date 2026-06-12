@@ -98,7 +98,8 @@ function seedDatabase() {
       published_at: '2026-06-10',
       image_url: 'https://picsum.photos/seed/pinned/1000/700',
       pinned: 1,
-      content: 'This is the pinned introductory post for the blog. It will always stay at the top so visitors can get oriented quickly.'
+      content: 'This is the pinned introductory post for the blog. It will always stay at the top so visitors can get oriented quickly.',
+      categories: 'Introduction, Blog, Featured'
     },
     {
       title: 'Newest post: Building a landing page',
@@ -106,7 +107,8 @@ function seedDatabase() {
       published_at: '2026-06-10',
       image_url: 'https://picsum.photos/seed/newest/1000/700',
       pinned: 0,
-      content: 'This post explains the first step in building the blog landing page using Express, EJS, and SQLite.'
+      content: 'This post explains the first step in building the blog landing page using Express, EJS, and SQLite.',
+      categories: 'Design, Development, UX'
     },
     {
       title: 'Styling blog cards with hover overlays',
@@ -114,17 +116,18 @@ function seedDatabase() {
       published_at: '2026-06-08',
       image_url: 'https://picsum.photos/seed/hover/1000/700',
       pinned: 0,
-      content: 'The CSS overlay adds depth and interaction to each blog card while keeping the layout clean and responsive.'
+      content: 'The CSS overlay adds depth and interaction to each blog card while keeping the layout clean and responsive.',
+      categories: 'CSS, Interaction, Frontend'
     }
   ];
 
   const insert = db.prepare(`
-    INSERT INTO posts (title, summary, published_at, image_url, pinned, content)
-    VALUES (?, ?, ?, ?, ?, ?)
+    INSERT INTO posts (title, summary, published_at, image_url, pinned, content, categories)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
   `);
 
   seedPosts.forEach((post) => {
-    insert.run(post.title, post.summary, post.published_at, post.image_url, post.pinned, post.content);
+    insert.run(post.title, post.summary, post.published_at, post.image_url, post.pinned, post.content, post.categories || '');
   });
 
   insert.finalize();
@@ -151,7 +154,8 @@ function setupDatabase() {
         published_at TEXT NOT NULL,
         image_url TEXT NOT NULL,
         pinned INTEGER NOT NULL DEFAULT 0,
-        content TEXT NOT NULL
+        content TEXT NOT NULL,
+        categories TEXT NOT NULL DEFAULT ''
       )
     `, (createErr) => {
       if (createErr) {
@@ -169,6 +173,22 @@ function setupDatabase() {
           seedDatabase();
         }
       });
+    });
+
+    db.all('PRAGMA table_info(posts)', (infoErr, columns) => {
+      if (infoErr) {
+        console.error('Database schema inspection error:', infoErr);
+        return;
+      }
+
+      const hasCategories = columns.some((column) => column.name === 'categories');
+      if (!hasCategories) {
+        db.run('ALTER TABLE posts ADD COLUMN categories TEXT DEFAULT ""', (alterErr) => {
+          if (alterErr) {
+            console.error('Failed to add categories column:', alterErr);
+          }
+        });
+      }
     });
   });
 }
@@ -194,6 +214,28 @@ app.get('/', (req, res) => {
       if (pinnedIndex >= 0) posts[pinnedIndex].isPinned = true;
 
       res.render('index', { posts });
+    }
+  );
+});
+
+app.get('/posts/:id', (req, res) => {
+  db.get(
+    'SELECT id, title, summary, published_at, image_url, content, categories FROM posts WHERE id = ?',
+    [req.params.id],
+    (err, post) => {
+      if (err) {
+        console.error('Database query error:', err);
+        return res.status(500).send('Unable to load the article.');
+      }
+      if (!post) {
+        return res.status(404).send('Article not found.');
+      }
+
+      const tags = post.categories
+        ? post.categories.split(',').map((tag) => tag.trim()).filter(Boolean)
+        : [];
+
+      res.render('post', { post: { ...post, tags } });
     }
   );
 });

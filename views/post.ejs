@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= post.title %> | My Blog</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <main class="page-shell article-shell">
+      <%- include('partials/header') %>
+
+      <article class="post-article">
+        <div class="article-hero" style="background-image: url('<%= post.image_url %>');"></div>
+        <div class="article-content">
+          <p class="eyebrow">Article</p>
+          <h1><%= post.title %></h1>
+          <p class="article-description"><%= post.summary %></p>
+          <div class="article-meta">
+            <span class="post-date"><%= post.published_at %></span>
+            <div class="tag-list">
+              <% post.tags.forEach((tag) => { %>
+                <span class="tag-item"><%= tag %></span>
+              <% }) %>
+            </div>
+          </div>
+          <div class="article-body">
+            <p><%= post.content %></p>
+          </div>
+          <a class="back-link" href="/">← Back to all posts</a>
+        </div>
+      </article>
+    </main>
+    <script src="/js/main.js"></script>
+  </body>
+</html>

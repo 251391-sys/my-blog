@@ -18,7 +18,7 @@
 
       <section class="post-grid">
         <% posts.forEach((post) => { %>
-          <a class="post-card <%= post.isPinned ? 'pinned' : '' %> <%= post.isNewest ? 'newest' : '' %>" href="#">
+          <a class="post-card <%= post.isPinned ? 'pinned' : '' %> <%= post.isNewest ? 'newest' : '' %>" href="/posts/<%= post.id %>">
             <div class="post-image" style="background-image: url('<%= post.image_url %>');">
               <div class="post-overlay">
                 <span class="post-label"><%= post.isPinned ? 'Pinned' : post.isNewest ? 'Newest' : '' %></span>
