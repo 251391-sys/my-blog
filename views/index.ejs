@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>My Blog</title>
+    <title><%= typeof pageTitle !== 'undefined' && pageTitle ? `${pageTitle} | My Blog` : 'My Blog' %></title>
     <link rel="stylesheet" href="/css/style.css" />
   </head>
   <body>
@@ -12,8 +12,8 @@
 
       <section class="hero">
         <p class="eyebrow">Personal Blog</p>
-        <h1>Thoughts, experiments, and improvements.</h1>
-        <p class="hero-copy">Browse posts, discover the latest updates, and read the stories behind each idea.</p>
+        <h1><%= typeof heroTitle !== 'undefined' && heroTitle ? heroTitle : 'Thoughts, experiments, and improvements.' %></h1>
+        <p class="hero-copy"><%= typeof heroCopy !== 'undefined' && heroCopy ? heroCopy : 'Browse posts, discover the latest updates, and read the stories behind each idea.' %></p>
       </section>
 
       <section class="post-grid">

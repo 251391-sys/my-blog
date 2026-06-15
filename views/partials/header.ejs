@@ -9,20 +9,19 @@
 
   <nav class="site-nav" aria-label="Primary navigation">
     <a class="nav-link <%= path === '/' ? 'active' : '' %>" href="/">Blog</a>
-    <a class="nav-link <%= path === '/about' ? 'active' : '' %>" href="#">About</a>
+    <a class="nav-link <%= path === '/about' ? 'active' : '' %>" href="/about">About</a>
     <a class="nav-link <%= path && path.startsWith('/art') ? 'active' : '' %>" href="/art">Art</a>
-    <a class="nav-link <%= path === '/reviews' ? 'active' : '' %>" href="#">Reviews</a>
+    <a class="nav-link <%= path && path === '/category/reviews' ? 'active' : '' %>" href="/category/reviews">Reviews</a>
     <div class="category-dropdown">
       <button class="nav-link category-toggle">Other categories</button>
       <div class="dropdown-menu">
-        <a class="dropdown-item" href="#">Media</a>
-        <a class="dropdown-item" href="#">Running</a>
-        <a class="dropdown-item" href="#">School</a>
-        <a class="dropdown-item" href="#">Technology</a>
-        <a class="dropdown-item" href="#">Travel</a>
+        <a class="dropdown-item <%= path === '/category/lifestyle' ? 'active' : '' %>" href="/category/lifestyle">Lifestyle</a>
+        <a class="dropdown-item <%= path === '/category/media' ? 'active' : '' %>" href="/category/media">Media</a>
+        <a class="dropdown-item <%= path === '/category/running' ? 'active' : '' %>" href="/category/running">Running</a>
+        <a class="dropdown-item <%= path === '/category/school' ? 'active' : '' %>" href="/category/school">School</a>
+        <a class="dropdown-item <%= path === '/category/travel' ? 'active' : '' %>" href="/category/travel">Travel</a>
       </div>
     </div>
-    <a class="nav-link <%= path === '/contact' ? 'active' : '' %>" href="#">Contact</a>
     <% if (user) { %>
       <span class="nav-link user-badge">
         <% if (user.photo_url) { %>

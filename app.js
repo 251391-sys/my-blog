@@ -40,6 +40,65 @@ app.use(passport.session());
 
 const db = new sqlite3.Database(dbPath);
 
+const categoryPages = {
+  reviews: 'Reviews',
+  lifestyle: 'Lifestyle',
+  media: 'Media',
+  running: 'Running',
+  school: 'School',
+  travel: 'Travel'
+};
+
+function getCategoryLabel(slug) {
+  return categoryPages[slug?.toLowerCase()] || null;
+}
+
+function renderPostsPage(res, categoryLabel) {
+  db.all(
+    `SELECT id, title, summary, published_at, image_url, pinned, categories FROM posts ORDER BY pinned DESC, published_at DESC`,
+    (err, rows) => {
+      if (err) {
+        console.error('Database query error:', err);
+        return res.status(500).send('Unable to load blog posts.');
+      }
+
+      const filteredRows = categoryLabel
+        ? rows.filter((post) => {
+            const tags = (post.categories || '')
+              .split(',')
+              .map((tag) => tag.trim().toLowerCase())
+              .filter(Boolean);
+            return tags.includes(categoryLabel.toLowerCase());
+          })
+        : rows;
+
+      const posts = filteredRows.map((post) => ({
+        ...post,
+        pinned: post.pinned === 1
+      }));
+
+      const newestIndex = posts.findIndex(() => true);
+      if (newestIndex >= 0) posts[newestIndex].isNewest = true;
+
+      const pinnedIndex = posts.findIndex((post) => post.pinned);
+      if (pinnedIndex >= 0) posts[pinnedIndex].isPinned = true;
+
+      const pageTitle = categoryLabel ? categoryLabel : 'Blog';
+      const heroTitle = categoryLabel ? `${categoryLabel} posts and stories.` : 'Thoughts, experiments, and improvements.';
+      const heroCopy = categoryLabel
+        ? `Showing posts tagged ${categoryLabel}.`
+        : 'Browse posts, discover the latest updates, and read the stories behind each idea.';
+
+      res.render('index', {
+        posts,
+        pageTitle,
+        heroTitle,
+        heroCopy
+      });
+    }
+  );
+}
+
 passport.serializeUser((user, done) => {
   done(null, user.id);
 });
@@ -194,28 +253,15 @@ function setupDatabase() {
 }
 
 app.get('/', (req, res) => {
-  db.all(
-    `SELECT id, title, summary, published_at, image_url, pinned FROM posts ORDER BY pinned DESC, published_at DESC`,
-    (err, rows) => {
-      if (err) {
-        console.error('Database query error:', err);
-        return res.status(500).send('Unable to load blog posts.');
-      }
+  renderPostsPage(res, null);
+});
 
-      const posts = rows.map((post) => ({
-        ...post,
-        pinned: post.pinned === 1
-      }));
-
-      const newestIndex = posts.findIndex(() => true);
-      if (newestIndex >= 0) posts[newestIndex].isNewest = true;
-
-      const pinnedIndex = posts.findIndex((post) => post.pinned);
-      if (pinnedIndex >= 0) posts[pinnedIndex].isPinned = true;
-
-      res.render('index', { posts });
-    }
-  );
+app.get('/category/:slug', (req, res) => {
+  const categoryLabel = getCategoryLabel(req.params.slug);
+  if (!categoryLabel) {
+    return res.status(404).send('Category not found.');
+  }
+  renderPostsPage(res, categoryLabel);
 });
 
 app.get('/posts/:id', (req, res) => {
@@ -276,6 +322,26 @@ app.get('/art', (req, res) => {
   res.render('art', { items: artItems });
 });
 
-app.listen(PORT, () => {
+app.get('/about', (req, res) => {
+  res.render('about');
+});
+
+const server = app.listen(PORT, () => {
   console.log(`Blog landing page running at http://localhost:${PORT}`);
+});
+
+server.on('error', (err) => {
+  if (err.code === 'EADDRINUSE') {
+    console.error(`Port ${PORT} is already in use. Stop the existing process or set PORT to a different value.`);
+    process.exit(1);
+  }
+  throw err;
+});
+
+server.on('error', (err) => {
+  if (err.code === 'EADDRINUSE') {
+    console.error(`Port ${PORT} is already in use. Stop the existing process or set PORT to a different value.`);
+    process.exit(1);
+  }
+  throw err;
 });
