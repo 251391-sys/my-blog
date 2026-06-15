@@ -25,9 +25,14 @@
             </div>
           </div>
           <div class="article-body">
-            <p><%= post.content %></p>
+            <div class="article-body-inner"><%- post.contentFormatted %></div>
           </div>
           <a class="back-link" href="/">← Back to all posts</a>
+          <% if (typeof isAdmin !== 'undefined' && isAdmin) { %>
+            <form action="/admin/posts/<%= post.id %>/delete" method="post" style="display:inline-block; margin-left:12px;" onsubmit="return confirm('Delete this post?');">
+              <button class="button danger" type="submit">Delete Post</button>
+            </form>
+          <% } %>
         </div>
       </article>
     </main>

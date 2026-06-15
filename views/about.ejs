@@ -15,7 +15,7 @@
           <p class="eyebrow">About me</p>
           <h1>Hi, I’m [Your Name].</h1>
           <p class="about-description">
-            This is placeholder text for the About page. Later I’ll update this section with a fuller story about my background, interests, and the reasons I write.
+            <%= aboutContent || 'This is placeholder text for the About page. Later I’ll update this section with a fuller story about my background, interests, and the reasons I write.' %>
           </p>
           <div class="social-bar">
             <div class="social-card">
@@ -37,7 +37,13 @@
         </div>
 
         <div class="about-photo">
-          <div class="photo-circle">Your photo goes here</div>
+          <div class="photo-circle">
+            <% if (aboutPhotoUrl) { %>
+              <img src="<%= aboutPhotoUrl %>" alt="About profile photo" class="about-profile-photo" />
+            <% } else { %>
+              <span>Your photo goes here</span>
+            <% } %>
+          </div>
         </div>
       </section>
     </main>

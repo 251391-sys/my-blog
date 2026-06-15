@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard | My Blog</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <main class="page-shell admin-shell">
+      <%- include('partials/header') %>
+
+      <% 
+        posts = (typeof posts !== 'undefined' && posts) ? posts : [];
+        artItems = (typeof artItems !== 'undefined' && artItems) ? artItems : [];
+        aboutContent = (typeof aboutContent !== 'undefined' && aboutContent) ? aboutContent : '';
+      %>
+
+      <section class="admin-hero">
+        <p class="eyebrow">Admin Dashboard</p>
+        <h1>Manage your blog content</h1>
+        <p class="hero-copy">Use these tools to create new posts, add art to the gallery, and keep your About page up to date.</p>
+        <% if (message) { %>
+          <div class="alert success"><%= message %></div>
+        <% } %>
+      </section>
+
+      <section class="admin-grid">
+        <div class="admin-card">
+          <h2>Create a new blog post</h2>
+          <form action="/admin/posts" method="post" enctype="multipart/form-data" class="admin-form">
+            <div class="form-row">
+              <label for="title">Title</label>
+              <input id="title" name="title" type="text" required />
+            </div>
+            <div class="form-row">
+              <label for="summary">Summary</label>
+              <textarea id="summary" name="summary" rows="3" required></textarea>
+            </div>
+            <div class="form-row form-split">
+              <div>
+                <label for="published_at">Published date</label>
+                <input id="published_at" name="published_at" type="date" required />
+              </div>
+              <div>
+                <label for="image_file">Image (upload)</label>
+                <input id="image_file" name="image_file" type="file" accept="image/*" />
+                <small>Or provide an external image URL below</small>
+              </div>
+            </div>
+            <div class="form-row">
+              <label for="categories">Categories (comma-separated)</label>
+              <input id="categories" name="categories" type="text" placeholder="Design, Blog, Featured" />
+            </div>
+            <div class="form-row">
+              <label for="image_url">Image URL (optional)</label>
+              <input id="image_url" name="image_url" type="url" />
+            </div>
+            <div class="form-row">
+              <label for="content">Content</label>
+              <textarea id="content" name="content" rows="6" required></textarea>
+              <p class="note">Use <code>[image1]</code> through <code>[image10]</code> in your content to place uploaded images inline.</p>
+            </div>
+            <div class="form-row">
+              <label for="content_image_files">Upload inline images</label>
+              <input id="content_image_files" name="content_image_files" type="file" accept="image/*" multiple />
+              <small>Upload up to 10 files. Use <code>[image1]</code> ... <code>[image10]</code> in your content.</small>
+            </div>
+            <div class="form-row">
+              <label for="content_image_urls">Inline image URLs</label>
+              <textarea id="content_image_urls" name="content_image_urls" rows="3" placeholder="One URL per line"></textarea>
+            </div>
+            <div class="form-row form-row-inline">
+              <label for="pinned">
+                <input id="pinned" name="pinned" type="checkbox" />
+                Pin this post
+              </label>
+            </div>
+            <button class="button" type="submit">Create Post</button>
+          </form>
+
+        </div>
+
+        <div class="admin-card">
+          <h2>Existing posts</h2>
+          <div class="posts-list">
+            <% if (posts && posts.length) { %>
+              <ul>
+                <% posts.forEach(function(p) { %>
+                  <li class="post-item">
+                    <div class="post-item-info">
+                      <strong><%= p.title %></strong>
+                      <span class="muted">ID: <%= p.id %> · <%= p.published_at %></span>
+                    </div>
+                    <form action="/admin/posts/<%= p.id %>/delete" method="post" onsubmit="return confirm('Delete this post?');">
+                      <button type="submit" class="button danger">Delete</button>
+                    </form>
+                  </li>
+                <% }) %>
+              </ul>
+            <% } else { %>
+              <p>No posts yet.</p>
+            <% } %>
+          </div>
+        </div>
+        </div>
+
+        <div class="admin-card">
+          <h2>Add a gallery image</h2>
+          <form action="/admin/art" method="post" enctype="multipart/form-data" class="admin-form">
+            <div class="form-row">
+              <label for="art_image_file">Upload image</label>
+              <input id="art_image_file" name="art_image_file" type="file" accept="image/*" />
+              <small>Or provide an external image URL below</small>
+            </div>
+            <div class="form-row">
+              <label for="art_image_url">Image URL (optional)</label>
+              <input id="art_image_url" name="image_url" type="url" />
+            </div>
+            <div class="form-row">
+              <label for="art_title">Title</label>
+              <input id="art_title" name="title" type="text" required />
+            </div>
+            <div class="form-row">
+              <label for="art_info">Info</label>
+              <textarea id="art_info" name="info" rows="3"></textarea>
+            </div>
+            <button class="button" type="submit">Add Art</button>
+          </form>
+
+          <div class="gallery-preview">
+            <h3>Current gallery items</h3>
+            <div class="preview-grid">
+              <% artItems.forEach(function(item) { %>
+                  <div class="preview-card" data-id="<%= item.id %>">
+                    <img src="<%= item.src %>" alt="<%= item.title %>" />
+                    <div>
+                      <strong><%= item.title %></strong>
+                      <p><%= item.info %></p>
+                      <div class="muted">ID: <%= item.id %></div>
+                    </div>
+                    <form action="/admin/art/<%= item.id %>/delete" method="post" onsubmit="return confirm('Delete this image from the gallery?');">
+                      <button type="submit" class="button danger">Delete</button>
+                    </form>
+                  </div>
+                <% }) %>
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-card admin-span">
+          <h2>Edit the About page</h2>
+          <form action="/admin/about" method="post" enctype="multipart/form-data" class="admin-form">
+            <div class="form-row">
+              <label for="about_image_file">Upload profile photo</label>
+              <input id="about_image_file" name="about_image_file" type="file" accept="image/*" />
+              <small>Choose a new photo to replace the current one</small>
+            </div>
+            <div class="form-row">
+              <label for="about_image_url">Profile photo URL</label>
+              <input id="about_image_url" name="about_image_url" type="url" placeholder="https://example.com/photo.jpg" />
+            </div>
+            <div class="form-row">
+              <label for="about_content">About content</label>
+              <textarea id="about_content" name="about_content" rows="8" required><%= aboutContent %></textarea>
+            </div>
+            <button class="button" type="submit">Update About page</button>
+          </form>
+          <% if (aboutPhotoUrl) { %>
+            <div class="current-about-photo">
+              <p>Current profile photo:</p>
+              <img src="<%= aboutPhotoUrl %>" alt="About profile photo" />
+            </div>
+          <% } %>
+        </div>
+      </section>
+    </main>
+    <script src="/js/main.js"></script>
+  </body>
+</html>

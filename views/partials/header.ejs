@@ -22,6 +22,9 @@
         <a class="dropdown-item <%= path === '/category/travel' ? 'active' : '' %>" href="/category/travel">Travel</a>
       </div>
     </div>
+    <% if (typeof isAdmin !== 'undefined' && isAdmin) { %>
+      <a class="nav-link <%= path === '/admin' ? 'active' : '' %>" href="/admin">Admin</a>
+    <% } %>
     <% if (user) { %>
       <span class="nav-link user-badge">
         <% if (user.photo_url) { %>
