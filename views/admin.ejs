@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Admin Dashboard | My Blog</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Caveat:wght@400;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/css/style.css" />
   </head>
   <body>
@@ -14,6 +15,7 @@
         posts = (typeof posts !== 'undefined' && posts) ? posts : [];
         artItems = (typeof artItems !== 'undefined' && artItems) ? artItems : [];
         aboutContent = (typeof aboutContent !== 'undefined' && aboutContent) ? aboutContent : '';
+        editPost = (typeof editPost !== 'undefined' && editPost) ? editPost : null;
       %>
 
       <section class="admin-hero">
@@ -27,56 +29,73 @@
 
       <section class="admin-grid">
         <div class="admin-card">
-          <h2>Create a new blog post</h2>
-          <form action="/admin/posts" method="post" enctype="multipart/form-data" class="admin-form">
+          <h2><%= editPost ? 'Edit blog post' : 'Create a new blog post' %></h2>
+          <form action="<%= editPost ? '/admin/posts/' + editPost.id : '/admin/posts' %>" method="post" enctype="multipart/form-data" class="admin-form">
+            <% if (editPost) { %>
+              <input type="hidden" name="existing_image_url" value="<%= editPost.image_url %>" />
+              <input type="hidden" name="existing_content_image_urls" value='<%= JSON.stringify(editPost.content_image_urls || []) %>' />
+            <% } %>
             <div class="form-row">
               <label for="title">Title</label>
-              <input id="title" name="title" type="text" required />
+              <input id="title" name="title" type="text" required value="<%= editPost ? editPost.title : '' %>" />
             </div>
             <div class="form-row">
               <label for="summary">Summary</label>
-              <textarea id="summary" name="summary" rows="3" required></textarea>
+              <textarea id="summary" name="summary" rows="3" required><%= editPost ? editPost.summary : '' %></textarea>
             </div>
             <div class="form-row form-split">
               <div>
                 <label for="published_at">Published date</label>
-                <input id="published_at" name="published_at" type="date" required />
+                <input id="published_at" name="published_at" type="date" required value="<%= editPost ? editPost.published_at : '' %>" />
               </div>
               <div>
                 <label for="image_file">Image (upload)</label>
                 <input id="image_file" name="image_file" type="file" accept="image/*" />
                 <small>Or provide an external image URL below</small>
+                <% if (editPost && editPost.image_url) { %>
+                  <div class="current-image-preview">
+                    <p>Current hero image:</p>
+                    <img src="<%= editPost.image_url %>" alt="Current post image" />
+                  </div>
+                <% } %>
               </div>
             </div>
             <div class="form-row">
               <label for="categories">Categories (comma-separated)</label>
-              <input id="categories" name="categories" type="text" placeholder="Design, Blog, Featured" />
+              <input id="categories" name="categories" type="text" placeholder="Design, Blog, Featured" value="<%= editPost ? editPost.categories : '' %>" />
             </div>
             <div class="form-row">
               <label for="image_url">Image URL (optional)</label>
-              <input id="image_url" name="image_url" type="url" />
+              <input id="image_url" name="image_url" type="url" value="<%= editPost ? editPost.image_url : '' %>" />
             </div>
             <div class="form-row">
               <label for="content">Content</label>
-              <textarea id="content" name="content" rows="6" required></textarea>
+              <textarea id="content" name="content" rows="6" required><%= editPost ? editPost.content : '' %></textarea>
               <p class="note">Use <code>[image1]</code> through <code>[image10]</code> in your content to place uploaded images inline.</p>
             </div>
             <div class="form-row">
               <label for="content_image_files">Upload inline images</label>
               <input id="content_image_files" name="content_image_files" type="file" accept="image/*" multiple />
               <small>Upload up to 10 files. Use <code>[image1]</code> ... <code>[image10]</code> in your content.</small>
+              <div id="content-image-files-list" class="file-list"></div>
             </div>
             <div class="form-row">
               <label for="content_image_urls">Inline image URLs</label>
-              <textarea id="content_image_urls" name="content_image_urls" rows="3" placeholder="One URL per line"></textarea>
+              <textarea id="content_image_urls" name="content_image_urls" rows="3" placeholder="One URL per line"><%= editPost ? editPost.content_image_urls_text : '' %></textarea>
             </div>
             <div class="form-row form-row-inline">
               <label for="pinned">
-                <input id="pinned" name="pinned" type="checkbox" />
+                <input id="pinned" name="pinned" type="checkbox" <%= editPost && editPost.pinned ? 'checked' : '' %> />
                 Pin this post
               </label>
             </div>
-            <button class="button" type="submit">Create Post</button>
+            <div class="form-row form-row-inline admin-form-actions">
+              <button class="button" type="submit" formaction="<%= editPost ? '/admin/posts/' + editPost.id : '/admin/posts' %>"><%= editPost ? 'Update Post' : 'Create Post' %></button>
+              <button class="button secondary" type="submit" name="preview" value="1" formaction="<%= editPost ? '/admin/posts/' + editPost.id + '/preview' : '/admin/posts/preview' %>" formtarget="_blank">Preview</button>
+              <% if (editPost) { %>
+                <a class="button secondary" href="/admin">Cancel</a>
+              <% } %>
+            </div>
           </form>
 
         </div>
@@ -88,13 +107,16 @@
               <ul>
                 <% posts.forEach(function(p) { %>
                   <li class="post-item">
-                    <div class="post-item-info">
+                        <div class="post-item-info">
                       <strong><%= p.title %></strong>
                       <span class="muted">ID: <%= p.id %> · <%= p.published_at %></span>
                     </div>
-                    <form action="/admin/posts/<%= p.id %>/delete" method="post" onsubmit="return confirm('Delete this post?');">
-                      <button type="submit" class="button danger">Delete</button>
-                    </form>
+                    <div class="post-item-actions">
+                      <a class="button secondary" href="/admin/posts/<%= p.id %>/edit">Edit</a>
+                      <form action="/admin/posts/<%= p.id %>/delete" method="post" onsubmit="return confirm('Delete this post?');">
+                        <button type="submit" class="button danger">Delete</button>
+                      </form>
+                    </div>
                   </li>
                 <% }) %>
               </ul>
@@ -103,6 +125,38 @@
             <% } %>
           </div>
         </div>
+        </div>
+
+        <div class="admin-card">
+          <h2>Pending comments</h2>
+          <div class="pending-comments">
+            <% if (pendingComments && pendingComments.length) { %>
+              <ul class="comment-review-list">
+                <% pendingComments.forEach(function(comment) { %>
+                  <li class="comment-review-item">
+                    <div class="comment-review-header">
+                      <strong><%= comment.user_name %></strong>
+                      <span class="muted">on <%= comment.post_title %></span>
+                    </div>
+                    <p class="comment-review-text"><%= comment.text %></p>
+                    <div class="comment-review-meta">
+                      <span><%= comment.created_at %></span>
+                      <div class="comment-review-actions">
+                        <form action="/admin/comments/<%= comment.id %>/approve" method="post">
+                          <button class="button" type="submit">Approve</button>
+                        </form>
+                        <form action="/admin/comments/<%= comment.id %>/reject" method="post">
+                          <button class="button danger" type="submit">Reject</button>
+                        </form>
+                      </div>
+                    </div>
+                  </li>
+                <% }); %>
+              </ul>
+            <% } else { %>
+              <p>No pending comments at the moment.</p>
+            <% } %>
+          </div>
         </div>
 
         <div class="admin-card">
@@ -152,6 +206,15 @@
           <h2>Edit the About page</h2>
           <form action="/admin/about" method="post" enctype="multipart/form-data" class="admin-form">
             <div class="form-row">
+              <label for="banner_image_file">Upload header banner image</label>
+              <input id="banner_image_file" name="banner_image_file" type="file" accept="image/*" />
+              <small>Or provide an external banner image URL below</small>
+            </div>
+            <div class="form-row">
+              <label for="banner_image_url">Banner image URL</label>
+              <input id="banner_image_url" name="banner_image_url" type="url" placeholder="https://example.com/banner.jpg" value="<%= typeof aboutBannerImageUrl !== 'undefined' ? aboutBannerImageUrl : '' %>" />
+            </div>
+            <div class="form-row">
               <label for="about_image_file">Upload profile photo</label>
               <input id="about_image_file" name="about_image_file" type="file" accept="image/*" />
               <small>Choose a new photo to replace the current one</small>
@@ -166,6 +229,12 @@
             </div>
             <button class="button" type="submit">Update About page</button>
           </form>
+          <% if (aboutBannerImageUrl) { %>
+            <div class="current-banner-preview">
+              <p>Current header banner image:</p>
+              <img src="<%= aboutBannerImageUrl %>" alt="Current banner image" />
+            </div>
+          <% } %>
           <% if (aboutPhotoUrl) { %>
             <div class="current-about-photo">
               <p>Current profile photo:</p>
@@ -176,5 +245,33 @@
       </section>
     </main>
     <script src="/js/main.js"></script>
+    <script>
+      // Restore form data from localStorage if available (user came back from preview)
+      document.addEventListener('DOMContentLoaded', () => {
+        const pendingData = localStorage.getItem('pendingPostData');
+        if (pendingData) {
+          try {
+            const data = JSON.parse(pendingData);
+            const form = document.querySelector('.admin-form');
+            if (form) {
+              form.querySelector('#title').value = data.title || '';
+              form.querySelector('#summary').value = data.summary || '';
+              form.querySelector('#published_at').value = data.published_at || '';
+              form.querySelector('#image_url').value = data.image_url || '';
+              form.querySelector('#content').value = data.content || '';
+              form.querySelector('#categories').value = data.categories || '';
+              form.querySelector('#content_image_urls').value = data.content_image_urls || '';
+              if (data.pinned === 'on') {
+                form.querySelector('#pinned').checked = true;
+              }
+              // Clear localStorage after restoring
+              localStorage.removeItem('pendingPostData');
+            }
+          } catch (e) {
+            console.error('Failed to restore form data:', e);
+          }
+        }
+      });
+    </script>
   </body>
 </html>

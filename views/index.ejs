@@ -4,16 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title><%= typeof pageTitle !== 'undefined' && pageTitle ? `${pageTitle} | My Blog` : 'My Blog' %></title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Caveat:wght@400;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/css/style.css" />
   </head>
   <body>
     <main class="page-shell">
       <%- include('partials/header') %>
 
-      <section class="hero">
-        <p class="eyebrow">Personal Blog</p>
-        <h1><%= typeof heroTitle !== 'undefined' && heroTitle ? heroTitle : 'Thoughts, experiments, and improvements.' %></h1>
-        <p class="hero-copy"><%= typeof heroCopy !== 'undefined' && heroCopy ? heroCopy : 'Browse posts, discover the latest updates, and read the stories behind each idea.' %></p>
+      <section class="hero hero-left">
+        <h1 style="color: #4a301e;">Browse all blog posts</h1>
       </section>
 
       <section class="post-grid">
